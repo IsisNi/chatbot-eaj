@@ -21,7 +21,7 @@ api_key = api_key_input or st.secrets.get("GROQ_API_KEY", "")
 
 # 3. Carregamento e cache da base de conhecimento (lê os PDFs apenas 1 vez)
 @st.cache_data
-def carregar_base_conhecimento(pasta="dados"):
+def carregar_base_conhecimento(pasta="Dados_prog_IA"):
     texto_completo = ""
     if not os.path.exists(pasta):
         return ""
