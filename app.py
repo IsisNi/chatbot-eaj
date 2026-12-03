@@ -38,12 +38,22 @@ def carregar_base_conhecimento(pasta="Dados_prog_IA"):
 
 base_eaj = carregar_base_conhecimento()
 
-# 4. Função de busca de contexto (RAG simples por palavras-chave)
-def obter_contexto_relevante(pergunta, base_texto, limite_caracteres=4500):
+# 4. Função de busca de contexto ranqueada (RAG aprimorado)
+def obter_contexto_relevante(pergunta, base_texto, limite_caracteres=8000):
     palavras = [p.lower() for p in re.findall(r'\w+', pergunta) if len(p) > 3]
-    paragrafos = base_texto.split(". ")
-    trechos = [p.strip() for p in paragrafos if any(palavra in p.lower() for palavra in palavras)]
-    contexto = ". ".join(trechos)
+    # Divide o texto em blocos de ~400 caracteres para manter o contexto das tabelas/datas
+    blocos = [base_texto[i:i+400] for i in range(0, len(base_texto), 300)]
+    
+    # Pontua cada bloco pela quantidade de palavras-chave da pergunta encontradas nele
+    blocos_pontuados = []
+    for bloco in blocos:
+        pontos = sum(1 for p in palavras if p in bloco.lower())
+        if pontos > 0:
+            blocos_pontuados.append((pontos, bloco))
+            
+    # Ordena dos mais relevantes para os menos relevantes
+    blocos_pontuados.sort(key=lambda x: x[0], reverse=True)
+    contexto = "\n...\n".join([b[1] for b in blocos_pontuados])
     return contexto[:limite_caracteres] if contexto else base_texto[:limite_caracteres]
 
 # 5. Seleciona automaticamente o modelo ativo na conta Groq
